@@ -30,6 +30,20 @@ for (const tile of document.querySelectorAll('.tile')) {
   };
 }
 viewer.querySelector('button').onclick = () => viewer.close();
+const dishInputs = [...document.querySelectorAll('input[name="dish"]')];
+function selectedDishes() {
+  return dishInputs.filter(input => input.checked).map(input => input.value).join(', ');
+}
+function refreshSelection() {
+  const names = selectedDishes();
+  document.querySelector('#selected-dishes').textContent = names || 'Select dishes above to ask about availability.';
+  const summary = document.querySelector('#enquiry-dishes');
+  summary.hidden = !names;
+  summary.textContent = 'Dishes to ask about: ' + names;
+  document.querySelector('#draft').textContent = '';
+}
+for (const input of dishInputs) input.addEventListener('change',refreshSelection);
+refreshSelection();
 const form = document.querySelector('form');
 function today() {
   return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata'}).format(new Date());
@@ -41,5 +55,5 @@ form.onsubmit = event => {
   if (!form.reportValidity()) return;
   const data = new FormData(form);
   const message = 'Hello Maa Annapurna Restaurant, is a table available for ' + data.get('guests') + ' on ' + data.get('date') + ' at ' + data.get('time') + '? ' + data.get('note').trim();
-  document.querySelector('#draft').textContent = message;
+  document.querySelector('#draft').textContent = message + (selectedDishes() ? ' Could you confirm availability of ' + selectedDishes() + '?' : '');
 };
